@@ -1,0 +1,6 @@
+numpy>=1.26
+pandas>=2.0
+# Live wiring (add when ready):
+# MetaTrader5      # execution — Windows / Windows VPS only
+# requests         # REST calls to Twelve Data / FMP
+# websockets       # streaming price + news feeds
