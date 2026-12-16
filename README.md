@@ -1,4 +1,6 @@
-# Trading Intelligence Engine
+# Trading Engine (experimental)
+
+> An experimental learning project. It is not used for live trading.
 
 Python engine that analyses 14 forex pairs plus gold, silver, oil and Bitcoin, and turns market data into one clear trading plan per instrument: **BUY, SELL, HOLD or WAIT**, with the reasons behind it and a calculated stop-loss and take-profit.
 
