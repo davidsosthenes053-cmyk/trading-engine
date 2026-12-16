@@ -1,12 +1,12 @@
 # Trading Intelligence Engine
 
-A Python engine that analyses 14 forex pairs plus gold, silver, oil and Bitcoin, and turns market data into one clear trading plan per instrument: **BUY, SELL, HOLD or WAIT**, with the reasons behind it and a calculated stop-loss and take-profit.
+Python engine that analyses 14 forex pairs plus gold, silver, oil and Bitcoin, and turns market data into one clear trading plan per instrument: **BUY, SELL, HOLD or WAIT**, with the reasons behind it and a calculated stop-loss and take-profit.
 
-## The problem
+## Overview
 
 Manual trading decisions mix many signals (interest rates, inflation, trend, momentum, volume) and are easy to make on emotion. This engine applies the same rules every time: fundamentals decide the direction, technical analysis decides the timing, and if the two disagree it says WAIT.
 
-## What it does
+## Features
 
 - **Fundamentals (macro bias):** reads a table of central bank rates, inflation, GDP and unemployment per currency and scores each pair from -100 to +100.
 - **Technical analysis:** trend (moving averages), momentum, ATR volatility and volume zones from price data.
@@ -40,14 +40,30 @@ Manual trading decisions mix many signals (interest rates, inflation, trend, mom
 | `run_live.py`, `mt5_provider.py` | Live view from MetaTrader 5 |
 | `execution.py` | Order execution (dry-run by default) |
 
-## Run it
+## Getting started
 
-```bash
-pip install -r requirements.txt
-python run_demo.py      # runs on sample data, no account needed
-```
+### Prerequisites
 
-## Room for further development
+- Python 3.10 or later
+- MetaTrader 5 on Windows (only for the live view)
+
+### Installation
+
+1. Clone the repository and install dependencies:
+
+   ```bash
+   git clone https://github.com/davidsosthenes053-cmyk/trading-engine.git
+   cd trading-engine
+   pip install -r requirements.txt
+   ```
+
+2. Run the full pipeline on sample data (no trading account needed):
+
+   ```bash
+   python run_demo.py
+   ```
+
+## Future improvements
 
 - Run large backtests and publish the results (win rate, average R, drawdown)
 - Pull fundamentals automatically from a data API instead of a manual table
@@ -60,4 +76,4 @@ This is a personal research project. The signals are not proven profitable and n
 
 ## Author
 
-Built by David Sosthenes Nyakia.
+David Sosthenes Nyakia ([GitHub](https://github.com/davidsosthenes053-cmyk))
