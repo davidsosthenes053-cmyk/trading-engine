@@ -1,16 +1,3 @@
-"""
-TableFundamentals — turns the manual table into a Fundamentals snapshot per
-instrument: rate differential (bps) + per-currency econ lean. Same interface
-as the synthetic provider, so swapping it in is one line in run_live.py.
-
-data_surprise = 0.0 — actual-vs-consensus is YOUR job (real-time news).
-
-Non-FX honesty:
-  XAU/XAGUSD : no policy rate. Proxy ONLY = -(USD econ lean): strong dollar
-               pressures metals, weak dollar supports them. A hint, not a thesis.
-  BTCUSD     : rate table gives no real macro view (risk/flow driven) ->
-               returns NEUTRAL on purpose; technicals + your read drive it.
-"""
 
 from __future__ import annotations
 import numpy as np
@@ -28,7 +15,6 @@ def _split_pair(instrument: str):
 
 
 def _econ_lean(code: str) -> float:
-    """Per-currency lean in -1..+1. + = hawkish/supportive. Averages present components."""
     d = CURRENCY_DATA[code]
     parts = []
     if "cpi" in d:
@@ -47,7 +33,6 @@ class TableFundamentals(FundamentalDataProvider):
         if instrument in CRYPTO:
             return Fundamentals(notes="[table] BTC macro neutral; technicals + your read drive it")
 
-        # ----- Metals: no policy rate -> macro not applicable, you handle it -----
         if instrument in METALS:
             return Fundamentals(
                 rate_path_diff_bps=0.0,

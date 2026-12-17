@@ -1,19 +1,6 @@
-"""
-Macro engine — fundamentals in the driver's seat.
 
-Turns a Fundamentals snapshot into a signed bias score (-100..+100) with
-plain-language reasons. The framework:
 
-  rate_path_differential (45%) : the EXPECTED policy path gap (bps), the
-                                 single biggest FX driver. Not the current
-                                 level — what the market prices going forward.
-  data_surprise          (30%) : NFP / CPI / GDP / unemployment vs consensus.
-                                 Markets move on the beat/miss, not the number.
-  growth_inflation_trend (25%) : slower backdrop, base vs quote economy.
 
-This is the part you replace with a live FMP / Trading Economics fetch. The
-SCORING LOGIC is the deliverable; the data source is pluggable.
-"""
 
 from __future__ import annotations
 from dataclasses import dataclass, field
@@ -27,15 +14,14 @@ from data import Fundamentals
 @dataclass
 class MacroReadout:
     instrument: str
-    score: float  # -100..+100  (sign = directional bias on the instrument)
+    score: float
     reasons: List[str] = field(default_factory=list)
 
 
 def score(instrument: str, f: Fundamentals) -> MacroReadout:
     w = config.MACRO_SUBWEIGHTS
 
-    # Normalize each component to -1..+1
-    rate_component = float(np.tanh(f.rate_path_diff_bps / 50.0))  # ~50bps saturates
+    rate_component = float(np.tanh(f.rate_path_diff_bps / 50.0))
     surprise_component = float(np.clip(f.data_surprise, -1, 1))
     trend_component = float(np.clip(f.growth_inflation_trend, -1, 1))
 

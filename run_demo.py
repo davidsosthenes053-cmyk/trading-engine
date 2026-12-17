@@ -1,17 +1,6 @@
-"""
-End-to-end demo.
 
-Runs the FULL pipeline on synthetic data so you can see the engine actually
-produce a thesis:
 
-    fundamentals --> macro score
-    OHLCV        --> technical readout (trend / momentum / volume zones)
-                 --> confluence --> BUY/SELL/WAIT + quantitative SL/TP
-                 --> (dry-run) execution sizing
 
-Swap SyntheticMarketData/SyntheticFundamentals for your live providers and the
-exact same pipeline runs on real data.
-"""
 
 import config
 from data import SyntheticMarketData, SyntheticFundamentals
@@ -57,5 +46,4 @@ def run(instruments, seed=7):
 
 
 if __name__ == "__main__":
-    # a representative slice; pass config.INSTRUMENTS for the full set
     run(["EURUSD", "USDJPY", "XAUUSD", "BTCUSD", "WTIUSD"])

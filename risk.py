@@ -1,19 +1,6 @@
-"""
-Risk engine — quantitative SL / TP / R:R.
 
-No "TP at yesterday's high". Every level is derived from numbers you can
-defend out loud:
 
-  Stop loss : entry -/+ (SL_ATR_MULT * ATR)
-              -> a volatility-scaled stop, so the same % equity is risked on
-                 a calm pair and a wild one. This is how desks size risk.
 
-  Targets   : RR multiples of the stop distance (2R, 3R by default), and —
-              if SNAP_TP_TO_VOLUME_NODE — snapped to the nearest opposing
-              volume node (LVN/HVN) when one sits close to that RR level.
-              So the target is "the next structural volume shelf at ~2R",
-              not a line you drew because it felt right.
-"""
 
 from __future__ import annotations
 from dataclasses import dataclass, field
@@ -26,7 +13,7 @@ from technical import VolumeProfile
 
 @dataclass
 class RiskLevels:
-    direction: str           # "BUY" or "SELL"
+    direction: str
     entry: float
     stop: float
     targets: List[float]
@@ -54,7 +41,6 @@ def compute(direction: str, entry: float, atr: float,
     ]
 
     targets, rrs = [], []
-    # opposing volume nodes used as structural target candidates
     node_pool = profile.lvn_prices + profile.hvn_prices + [
         profile.value_area_high, profile.value_area_low, profile.poc
     ]
@@ -64,7 +50,6 @@ def compute(direction: str, entry: float, atr: float,
         tp = raw_tp
         if config.SNAP_TP_TO_VOLUME_NODE:
             node = _nearest_node(entry, node_pool, above=(sign > 0))
-            # snap only if a node sits within 0.5R of the RR target
             if node is not None and abs(node - raw_tp) <= 0.5 * risk:
                 tp = node
                 reasons.append(

@@ -1,16 +1,6 @@
-"""
-Confluence engine — the single thesis.
 
-Combines the macro bias and the technical readout into ONE decision:
-BUY / SELL / WAIT  (HOLD is reserved for when a position already exists —
-see note below). It also enforces the rule we agreed on:
 
-    Macro sets DIRECTION. Technicals must AGREE for a trade to fire.
-    If they conflict -> WAIT, no matter how strong either side is.
 
-This is the "checkbox" you described, made rigorous: independent inputs that
-must align, not a dozen subjective signals stacked until you feel confident.
-"""
 
 from __future__ import annotations
 from dataclasses import dataclass, field
@@ -25,9 +15,9 @@ from risk import compute as compute_risk, RiskLevels
 @dataclass
 class Thesis:
     instrument: str
-    decision: str            # BUY / SELL / WAIT / HOLD
-    conviction: str          # weak / moderate / strong
-    score: float             # signed -100..+100
+    decision: str
+    conviction: str
+    score: float
     macro_score: float
     technical_score: float
     agreement: bool
@@ -55,7 +45,6 @@ def build(macro: MacroReadout, tech: TechnicalReadout,
         f"+ technical {tech.composite:+.0f}×{config.WEIGHT_TECHNICAL} = {score:+.0f}"
     )
 
-    # ---- decision logic ----
     decision = "WAIT"
     if config.REQUIRE_TREND_AGREEMENT and not agreement:
         reasons.append("Macro and technical DISAGREE on direction → WAIT (no trade).")
@@ -69,7 +58,6 @@ def build(macro: MacroReadout, tech: TechnicalReadout,
                   else "moderate" if abs(score) >= config.WAIT_BAND
                   else "weak")
 
-    # ---- position-management overlay (HOLD) ----
     if in_position:
         if decision == "WAIT" or decision == in_position:
             decision = "HOLD"
@@ -77,7 +65,6 @@ def build(macro: MacroReadout, tech: TechnicalReadout,
         else:
             reasons.append(f"Open {in_position} but thesis flipped → EXIT signal ({decision}).")
 
-    # ---- attach quantitative risk levels only when entering ----
     risk = None
     if decision in ("BUY", "SELL"):
         risk = compute_risk(decision, tech.last_price, tech.atr, tech.profile)

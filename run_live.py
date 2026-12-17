@@ -1,14 +1,3 @@
-"""
-Live runner — real-time view from FBS MT5, daily-trend filtered, with STATIC plans.
-
-Prices tick live, but once a setup fires its entry/SL/TP are LOCKED and shown
-frozen until the plan resolves. Each locked plan carries a status:
-    WAITING  - price hasn't reached your locked entry yet
-    READY    - price has reached your entry (enter now if you're taking it)
-    INVALID  - you missed it: price ran away from your entry before filling -> drop it
-A locked plan resets once the engine goes back to WAIT, freeing a fresh setup.
-Macro is off (USE_MACRO=False) and has NO effect; flip it on in config when wanted.
-"""
 
 import os
 import time
@@ -22,10 +11,10 @@ from multitimeframe import higher_tf_trend
 
 REFRESH_SECONDS = 3
 HTF_REFRESH_SECONDS = 300
-STALE_ATR_MULT = 3.0          # how far price may run from entry before "missed"
+STALE_ATR_MULT = 3.0
 
-_htf_cache = {}               # sym -> (timestamp, HTFTrend)
-_locked = {}                  # sym -> locked plan dict
+_htf_cache = {}
+_locked = {}
 
 
 def clear():
@@ -54,10 +43,8 @@ def _new_plan(direction, thesis):
 
 
 def update_lock(sym, final_dir, thesis, price, atr):
-    """Create / maintain the STATIC locked plan for a symbol. Returns plan or None."""
     plan = _locked.get(sym)
 
-    # no active plan -> try to lock a fresh, usable setup
     if plan is None:
         if (final_dir in ("BUY", "SELL") and thesis.risk
                 and thesis.risk.status in ("ACTIONABLE", "PENDING_PULLBACK")):
@@ -66,19 +53,15 @@ def update_lock(sym, final_dir, thesis, price, atr):
         else:
             return None
 
-    # evaluate status (covers freshly-locked and existing WAITING plans)
     if plan["status"] == "WAITING":
         d, entry = plan["dir"], plan["entry"]
-        # price ran away from the entry (missed it)?
         if (d == "BUY" and price - entry > STALE_ATR_MULT * atr) or \
            (d == "SELL" and entry - price > STALE_ATR_MULT * atr):
             plan["status"], plan["reason"] = "INVALID", "missed (ran away)"
-        # reached entry?
         elif (d == "BUY" and price <= entry) or (d == "SELL" and price >= entry):
             plan["status"] = "READY"
         return plan
 
-    # READY or INVALID -> keep showing; reset when the engine goes neutral
     if final_dir == "WAIT":
         _locked.pop(sym, None)
         return None
@@ -97,7 +80,6 @@ def scan(md, fd):
         macro = macro_score(sym, fd.get_fundamentals(sym))
         thesis = build(macro, tech)
 
-        # daily-trend gate
         decision = thesis.decision
         gate_note = ""
         if decision in ("BUY", "SELL"):
@@ -116,7 +98,6 @@ def scan(md, fd):
         rows.append(f"{sym:8s} {decision:5s} {thesis.score:+6.1f}  price {price:>11.5f}  "
                     f"tech {thesis.technical_score:+6.1f}  macro {thesis.macro_score:+6.1f}{gate_note}")
 
-        # static locked plan line (frozen entry/SL/TP + status)
         if plan:
             tag = plan["status"] if plan["status"] != "INVALID" else f"INVALID: {plan['reason']}"
             rows.append(f"         [{plan['dir']}] entry {plan['entry']}  SL {plan['stop']}  "

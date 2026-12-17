@@ -1,18 +1,3 @@
-"""
-backtest.py — walk-forward backtest of the TECHNICAL + RISK engine.
-
-Tests the systematic, point-in-time part: technical.analyze signal + risk.compute
-entry/stop/target, over real price history. Does NOT use the macro table (current
-snapshot -> look-ahead if applied to the past) or your news overlay. Answers one
-honest question: does the mechanical technical+risk core have an edge before you
-add macro judgement on top?
-
-No look-ahead: at decision bar i, signal+levels use only bars[:i+1]; the trade is
-simulated on bars after i. Fills: each taken trade is a LIMIT at the structural
-entry shelf, filled only if price reaches it within PULLBACK_WAIT_BARS. Costs:
-COST_ATR_FRACTION * ATR per side on entry AND exit. R is computed from actual
-entry/stop/exit prices (stop-out ~ -1R, slightly worse after cost).
-"""
 
 from __future__ import annotations
 from dataclasses import dataclass, field
@@ -33,9 +18,9 @@ SPREAD = {
     "USDCAD": 0.00010, "NZDUSD": 0.00012, "EURGBP": 0.00012,
     "USDJPY": 0.010, "EURJPY": 0.016, "GBPJPY": 0.016, "AUDJPY": 0.016, "CADJPY": 0.018,
     "EURAUD": 0.00016, "GBPAUD": 0.00018,
-    "XAUUSD": 0.30,    # <-- SET your real FBS gold spread (ask - bid)
-    "XAGUSD": 0.030,   # <-- SET silver
-    "BTCUSD": 20.0,    # <-- SET bitcoin
+    "XAUUSD": 0.30,
+    "XAGUSD": 0.030,
+    "BTCUSD": 20.0,
 }
 DEFAULT_SPREAD = 0.00015
 STEP = 1
@@ -51,7 +36,7 @@ class Trade:
     exit_bar: int
     exit_price: float
     r_multiple: float
-    outcome: str  # WIN | LOSS | TIMEOUT
+    outcome: str
 
 
 @dataclass
@@ -89,7 +74,7 @@ def _simulate(df, fill_idx, direction, entry, stop, target, cost):
         hi, lo = df["high"].iloc[j], df["low"].iloc[j]
         if direction == "BUY":
             if lo <= stop:
-                return j, stop - cost, "LOSS"      # bar spans both -> stop first (conservative)
+                return j, stop - cost, "LOSS"
             if hi >= target:
                 return j, target - cost, "WIN"
         else:
